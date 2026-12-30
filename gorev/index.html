@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Görev Kartları</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#e3e6ea;--ac:#1a73e8;--ok:#1e8e3e;--wa:#d93025;--tr:#e37400}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1e2126;--tx:#eceff3;--mu:#9aa3af;--bd:#30353c;--ac:#6ea8fe;--ok:#57c477;--wa:#f28b82;--tr:#ffb74d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--bd)}
+h1{margin:0 0 8px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row[hidden]{display:none}
+.msg{grid-column:1/-1;color:var(--mu);text-align:center;padding:48px 8px;font-size:15px}
+.foot{color:var(--mu);font-size:12px;text-align:center;padding:0 16px 24px}
+input,select{padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;min-width:0}
+input{flex:1 1 180px}
+@media (max-width:480px){#m{max-width:182px;text-overflow:ellipsis}}
+.stat{color:var(--mu);font-size:13px;margin-top:6px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;padding:16px;max-width:1400px;margin:auto}
+
+/* kart rengi */
+.card{--c:#9ca3af;background:var(--card);background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--tx);border:1px solid var(--bd);border:1px solid color-mix(in srgb,var(--c) 45%,var(--bd));border-left:8px solid var(--c);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.card.c-gray{--c:#9ca3af}
+.card.c-teal{--c:#14b8a6}
+.card.c-rose{--c:#f43f5e}
+.card.c-almond{--c:#d6a56b}
+
+/* SİYAH: normal kart zemini, sadece kenar siyah */
+.card.c-black{--c:#000;background:var(--card);border:2px solid #000;border-left:10px solid #000}
+@media (prefers-color-scheme:dark){.card.c-black{box-shadow:0 0 0 2px rgba(255,255,255,.55)}}
+
+/* SÖZLEŞMELİ: belirgin şerit + parlak çerçeve */
+.card.sozlu{outline:3px solid #7c3aed;outline-offset:2px;box-shadow:0 0 14px rgba(124,58,237,.55);padding-top:40px}
+.card.sozlu.c-black{box-shadow:0 0 14px rgba(124,58,237,.55),0 0 0 2px rgba(255,255,255,.0)}
+.ribbon{position:absolute;top:0;left:0;right:0;background:#7c3aed;color:#fff;font-weight:800;font-size:14px;letter-spacing:.8px;text-align:center;padding:6px 8px;border-radius:9px 9px 0 0}
+.late{display:inline-block;margin-left:6px;color:#d93025;border:2px solid #d93025;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:800;background:#fff;white-space:nowrap}
+@media (prefers-color-scheme:dark){.late{background:#2a1414;color:#ff6b61;border-color:#ff6b61}}
+.timewrap{text-align:right}
+.card.done{opacity:.6;outline:2px solid var(--ok)}
+.card.cancel{opacity:.6;outline:2px solid var(--wa)}
+.card.fail{opacity:.75;outline:2px solid var(--tr)}
+.card.cancel .name,.card.fail .name{text-decoration:line-through}
+.badge{z-index:2;position:absolute;top:-9px;right:12px;font-size:12px;font-weight:700;padding:1px 10px;border-radius:99px;color:#fff}
+.done .badge{background:var(--ok)}
+.cancel .badge{background:var(--wa)}
+.fail .badge{background:var(--tr)}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.code{font-weight:700;font-size:13px;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:2px 8px}
+.time{color:var(--mu);font-size:13px}
+.namerow{display:flex;align-items:center;gap:8px}
+.name{font-size:17px;font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
+.copy{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--ac);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.copy.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.loc{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.3px}
+.addr{font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);background:var(--card)}
+.tag.s{color:var(--wa);border-color:var(--wa)}
+.tag.m{color:var(--ok);border-color:var(--ok)}
+.tag.r{color:var(--ac);border-color:var(--ac);font-weight:700}
+.tag.k{display:inline-flex;align-items:center;gap:5px}
+.tag.k i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block;border:1px solid rgba(0,0,0,.35)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.btns a,.btns button.b{display:block;text-align:center;padding:10px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--ac);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btns a.call{grid-column:1/-1;background:#1a73e8;color:#fff;border-color:#1a73e8;font-size:16px}
+.btns a.wa{display:flex;align-items:center;justify-content:center;gap:8px;grid-column:1/-1;background:#25d366;color:#052e16;border-color:#25d366;font-size:16px}
+.btns button.ok{color:var(--ok);border-color:var(--ok)}
+.btns button.no{color:var(--wa);border-color:var(--wa)}
+.btns button.tf{grid-column:1/-1;color:var(--tr);border-color:var(--tr)}
+.btns button.undo{grid-column:1/-1;color:var(--mu);font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="baslik">Görev Kartları</h1>
+  <div class="row" id="filtreler" hidden>
+    <input id="q" type="search" placeholder="Ara: isim, adres, telefon, çağrı kodu">
+    <select id="m"><option value="">Tüm mahalleler</option></select>
+    <select id="k"><option value="">Tüm kart renkleri</option><option>Black</option><option>Gray</option><option>Teal</option><option>Rose</option><option>Almond</option></select>
+    <select id="c"><option value="">Tüm sözleşme</option><option>Sözleşmeli</option><option>Sözleşmesiz</option></select>
+    <select id="d">
+      <option value="">Tüm durumlar</option>
+      <option value="p">Bekleyenler</option>
+      <option value="d">Tamamlananlar</option>
+      <option value="x">İptaller</option>
+      <option value="t">Teslim edilemeyenler</option>
+      <option value="l">Gecikmiş işlemler</option>
+      <option value="r">Kurye randevulular</option>
+    </select>
+  </div>
+  <div class="stat" id="stat"></div>
+</header>
+<main id="list"><p class="msg">Liste yükleniyor…</p></main>
+<footer class="foot" id="foot"></footer>
+
+<script>
+// ---- Açılış: liste şifreli durur (liste.json); anahtar, WhatsApp'tan gönderilen linkin # işaretinden sonraki kısmıdır ----
+const el = id => document.getElementById(id);
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const say = t => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = t; el('list').innerHTML = ''; el('list').appendChild(p); };
+const unhex = h => new Uint8Array(h.match(/../g).map(b => parseInt(b, 16)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function coz(blob, keyHex) {
+  const key = await crypto.subtle.importKey('raw', unhex(keyHex), 'AES-GCM', false, ['decrypt']);
+  const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, key, unb64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function getir() {
+  const r = await fetch('liste.json?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('liste ' + r.status);
+  return r.json();
+}
+let sonCt = '', sonBakis = Date.now();
+async function boot() {
+  const linkKey = (location.hash.slice(1).match(/^[0-9a-f]{64}$/i) || [''])[0].toLowerCase();
+  const keys = [linkKey, ls.get('gk_anahtar')].filter((k, i, a) => k && a.indexOf(k) === i);
+  if (!keys.length) return say("Bu sayfa WhatsApp'tan gönderilen linkle açılır. Linke yeniden dokunun.");
+  if (!window.crypto || !crypto.subtle) return say('Bu tarayıcı sayfayı açamıyor. Linki Chrome ya da Safari ile açın.');
+  let blob;
+  try { blob = await getir(); } catch (e) { return say('Liste indirilemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.'); }
+  let D = null, used = '';
+  for (const k of keys) { try { D = await coz(blob, k); used = k; break; } catch (e) {} }
+  if (!D) return say('Bu link artık geçerli değil. Güncel linki isteyin.');
+  ls.set('gk_anahtar', used); sonCt = blob.ct;
+  start(D);
+}
+// Sekmeye geri dönüldüğünde liste değişmişse sayfa yenilenir (işaretler kaybolmaz)
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !sonCt || Date.now() - sonBakis < 60000) return;
+  sonBakis = Date.now();
+  try { const b = await getir(); if (b.ct !== sonCt) location.reload(); } catch (e) {}
+});
+
+function start(D) {
+const RAW = D.raw;
+el('baslik').textContent = 'Görev Kartları · ' + D.ilce;
+document.title = 'Görev Kartları - ' + D.ilce;
+el('foot').textContent = 'Liste güncellemesi: ' + D.guncelleme;
+el('filtreler').hidden = false;
+
+// durum: 'd' tamamlandı, 'x' iptal, 't' teslim edilemedi
+const KEY = D.kayit;
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+const rows = RAW.split('\n').map(l => {
+  const [code, name, phone, ilce, mah, date, addr, card, sozlesme, durumAdi] = l.split('|');
+  return { code, name, phone, ilce, mah, date, addr, card, sozlesme, durumAdi };
+});
+
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const titleCase = s => s.toLocaleLowerCase('tr').replace(/(^|\s)\S/g, m => m.toLocaleUpperCase('tr'));
+const fmtPhone = p => `0${p.slice(0,3)} ${p.slice(3,6)} ${p.slice(6,8)} ${p.slice(8)}`;
+// ---- Harita araması: adres metnini haritaların anlayacağı sade biçime getirir ----
+// Mahalleyi "... Mahallesi" diye yazar; daire, kat, iç kapı no gibi bina içi bilgileri ve tekrar eden
+// ilçe/il adlarını çıkarır; kapı numarasını "No:12" biçimine çevirir; sona ilçe ve ili bir kez ekler.
+const IL = { 'SÜLEYMANPAŞA': 'Tekirdağ' }; // İstanbul dışındaki ilçeler
+const FOLD = { 'ı': 'i', 'ç': 'c', 'ğ': 'g', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
+// Küçük harfe çevirip Türkçe harfleri sadeleştirir; uzunluk değişmez, konumlar asıl metinle aynı kalır
+const fold = s => {
+  let l = s.toLocaleLowerCase('tr');
+  if (l.length !== s.length) l = s.split('').map(ch => { const c = ch.toLocaleLowerCase('tr'); return c.length === 1 ? c : ch; }).join('');
+  return l.replace(/[ıçğöşüâîû]/g, ch => FOLD[ch]);
+};
+const alnum = s => fold(s).replace(/[^a-z0-9]/g, '');
+const words = s => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+// Kalıbı sadeleştirilmiş kopyada arar, bulduğu yeri asıl metinde değiştirir
+function sub(s, re, rep) {
+  const f = fold(s); let out = '', last = 0, m; re.lastIndex = 0;
+  while ((m = re.exec(f))) {
+    out += s.slice(last, m.index) + (typeof rep === 'function' ? rep(m, s) : rep);
+    last = m.index + m[0].length;
+    if (m[0] === '') re.lastIndex++;
+  }
+  return out + s.slice(last);
+}
+const keep = n => (m, s) => s.slice(m.index, m.index + m[n].length) + ' ';   // eşleşmenin baştaki n. parçasını korur, gerisini atar
+const tidy = s => s.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\(\)/g, '').replace(/\s+\./g, '.')
+  .replace(/[\s\/\-.:;]+,/g, ',').replace(/,(\s*,)+/g, ',').replace(/\s*,\s*/g, ', ').replace(/^[\s,.\/_\-:;]+|[\s,.\/_\-:;]+$/g, '');
+// Sondaki ilçe / il / Türkiye tekrarlarını atar ("... Arnavutköy/İstanbul", "ARNAVUTKÖY / İSTANBUL", "arnavutkoy istanbul")
+function stripTail(a, toks) {
+  for (;;) {
+    const f = fold(a).replace(/[\s,.\/_\-]+$/, '');
+    const w = (f.match(/[a-z0-9]+$/) || [''])[0];
+    if (!w || !toks.some(t => t === w || (t.indexOf(w) === 0 && w.length >= t.length - 2))) return a.slice(0, f.length);
+    a = a.slice(0, f.length - w.length);
+  }
+}
+const SAYI = '(?:\\d+(?!\\d)(?:\\s*[\\/\\-]\\s*\\d+(?!\\d))?|(?:bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|zemin|giris)\\b)(?:\\s*(?:veya|ya da)\\s*\\d+)?';
+const UNIT = [   // bina içi bilgiler: daire, kat, iç kapı no, zil
+  [new RegExp('(^|[^a-z])(?:daire|dayre|darie|dairo|dair)\\s*(?:no)?\\s*[:.\\/]?\\s*' + SAYI, 'g'), keep(1)],
+  [new RegExp('(^|[^a-z])kat\\s*[:.]?\\s*' + SAYI + '(?!\\s*(?:numara|nolu))', 'g'), keep(1)],
+  [/\b(?:bodrum|zemin|zem|giris|en ust|ust|cati)\s+kat\b(?:\s+da(?:i?re?|r)\b)?/g, ' '],
+  [/(\bno\s*[:.]?\s*)?\b\d+\.\s*(?:kat|daire)\b(?=\s*(?:,|$))/g, (m, s) => m[1] ? s.slice(m.index, m.index + m[0].length) : ' '],   // "6. kat,", "28. daire,"
+  [/\bic\s*kapi\s*(?:no)?\s*[:.]?\s*\d+[a-z]?\b/g, ' '],
+  [/\bzil\s*[:.]?\s*\d+/g, ' '],
+  [/\bd\s*[:.]\s*\d+\b(?!\s*\.?\s*blok)/g, ' '],
+  [/\bdr\s*[:.]\s*\d+\b/g, ' '],
+];
+const NOTLAR = [/\b(?:dikkat|not)\s*:.*$/g, /\b(?:(?:kapi|bina|apartman|giris)\s*)*sifre(?:si)?\s*[:=]?\s*\S+/g];   // adrese yazılmış not ve kapı şifresi
+const TELEFON = /(^|[^0-9+])(?:\+?90|0)?5\d{9}(?!\d)/g;                                              // adres yerine yazılmış telefon
+const SOKAKNO = /\b(caddesi|cadde|cad|sokagi|sokak|sok|sk|cd)no\s*[:.\/]?\s*(?=\d)/g;                 // "skno:5", "caddesino27"
+const KAPINO = /\b(?:dis\s*(?:kapi|kani)\s*(?:no)?|dis\s*no|bina\s*(?:no)?|no)\s*[:.\/]?\s*(?=\d)/g;  // "no3", "No. 38", "dış kapı no 14", "bina55"
+const KAPISONRASI = /(\bno:\d+[a-z]?(?:\s*[\/\-]\s*\d+[a-z]?)?\s+)(?:d\s*[-.:]?\s*\d+\b(?!\s*\.?\s*blok)|kapi\s+no:\s*\d+)/g;   // "No:11 d 2", "No:10 kapı No:8"
+const MAHK = '(?:mahallesi|mahalesi|mahellesi|mahllesi|mahalle|mahl|mhl|mah|mh)';
+const MAHKELIME = new RegExp('\\b' + MAHK + '\\b'), MAHBASTA = new RegExp('^' + MAHK + '\\b');
+const MAHS = [...new Set(rows.map(r => r.mah))].filter(m => words(m).length).map(m => ({ m, re: new RegExp('\\b' + words(m).join('[^a-z0-9]+') + '\\b') }));
+// Adresin başındaki parça mahalle adının kendisi mi? ("İslambey", "100. Yıl" = 100YIL, "M.Fevzi Çakmak" = MAREŞAL FEVZİ ÇAKMAK)
+const samePlace = (a, b) => {
+  if (alnum(a) === alnum(b)) return true;
+  const x = words(a), y = words(b);
+  return x.length > 1 && x.length === y.length && x[x.length - 1] === y[y.length - 1] && x.every((t, k) => y[k].indexOf(t) === 0);
+};
+function buildQuery(r) {
+  const il = IL[r.ilce] || 'İstanbul';
+  let a = r.addr.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g, ' ').replace(/@/g, ' ');   // Arapça harfler, @
+  NOTLAR.forEach(re => { a = sub(a, re, ' '); });
+  a = sub(a, TELEFON, keep(1));
+  a = stripTail(a, [fold(r.ilce), fold(il), 'turkiye', 'turkey']);
+  UNIT.forEach(u => { a = sub(a, u[0], u[1]); });
+  a = sub(a, SOKAKNO, (m, s) => s.slice(m.index, m.index + m[1].length) + ' No:');
+  a = sub(a, KAPINO, ' No:');
+  a = sub(a, /\bn(?=\d+\b(?!\s*\.?\s*blok))/g, ' No:');
+  a = sub(a, KAPISONRASI, keep(1));
+  a = tidy(sub(a, /\bnear\s+/g, ''));
+  const hasMah = MAHKELIME.test(fold(a));
+  const i = a.indexOf(','), head = (i < 0 ? a : a.slice(0, i)).trim(), rest = i < 0 ? '' : tidy(a.slice(i + 1));
+  const j = rest.indexOf(','), first = j < 0 ? rest : rest.slice(0, j), after = rest.slice(first.length);
+  const belirsiz = alnum(r.mah) === alnum(r.ilce);   // mahalle adı ilçeyle aynıysa (ör. Başakşehir) hangisinin kastedildiği belli olmaz
+  if (head && samePlace(head, r.mah)) {
+    if (MAHBASTA.test(fold(rest))) a = head + ' ' + rest;                       // "İkitelli Osb, MAH. ..." -> "İkitelli Osb MAH. ..."
+    else if (hasMah) a = rest;                                                  // metinde mahalle ayrıca yazıyor: baştaki tekrar ya da çelişen mahalle atılır
+    else if (MAHS.some(x => x.m !== r.mah && alnum(first) === alnum(x.m))) a = first + ' Mahallesi' + after;   // ikinci parça başka bir mahalle adı
+    else if (!belirsiz) a = (alnum(head) === alnum(r.mah) ? head : titleCase(r.mah)) + ' Mahallesi' + (rest ? ', ' + (samePlace(first, r.mah) ? after : rest) : '');
+  } else if (!hasMah && !belirsiz && !MAHS.some(x => x.m !== r.mah && x.re.test(fold(a)))) {
+    a = titleCase(r.mah) + ' Mahallesi' + (a ? ', ' + a : '');   // adreste mahalle hiç yoksa Excel'deki mahalle eklenir
+  }
+  return tidy(a + ', ' + titleCase(r.ilce) + ', ' + il);
+}
+const MQ = {};   // her kartın sorgusu bir kez hesaplanır
+const mapQuery = r => MQ[r.code] || (MQ[r.code] = buildQuery(r));
+const gmaps = r => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery(r));
+const yandex = r => 'https://yandex.com.tr/harita/?text=' + encodeURIComponent(mapQuery(r));
+const copyText = r => `${r.name} ${r.code}`;
+
+const mSel = document.getElementById('m');
+[...new Set(rows.map(r => r.mah))].sort((a,b)=>a.localeCompare(b,'tr')).forEach(m => {
+  const o = document.createElement('option'); o.value = m; o.textContent = titleCase(m); mSel.appendChild(o);
+});
+
+const parseD = s => { const m = s.match(/(\d+)\.(\d+)\.(\d+) (\d+):(\d+):(\d+)/); return new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5], +m[6]); };
+const ageDays = r => (Date.now() - parseD(r.date)) / 864e5;
+const isLate = r => ageDays(r) > 3;
+const late = r => isLate(r) ? `<span class="late">⚠ Gecikmiş İşlem · ${Math.floor(ageDays(r))} gün</span>` : '';
+const isRandevu = r => r.durumAdi === 'KURYE RANDEVU';
+const WA_MSG = encodeURIComponent(D.wa);
+const LABEL = { d: 'TAMAMLANDI', x: 'İPTAL', t: 'TESLİM EDİLEMEDİ' };
+const CLS = { d: 'done', x: 'cancel', t: 'fail' };
+
+function render() {
+  const q = document.getElementById('q').value.toLocaleLowerCase('tr').trim();
+  const m = mSel.value, k = document.getElementById('k').value,
+        c = document.getElementById('c').value, d = document.getElementById('d').value;
+  const list = rows.filter(r => {
+    const s = st[r.code] || '';
+    if (m && r.mah !== m) return false;
+    if (k && r.card !== k) return false;
+    if (c && r.sozlesme !== c) return false;
+    if (d === 'l' && !isLate(r)) return false;
+    if (d === 'r' && !isRandevu(r)) return false;
+    if (d === 'p' && s) return false;
+    if (d && d !== 'p' && d !== 'l' && d !== 'r' && s !== d) return false;
+    if (q && !(`${r.code} ${r.name} ${r.phone} ${r.addr} ${r.mah}`.toLocaleLowerCase('tr').includes(q))) return false;
+    return true;
+  });
+  document.getElementById('list').innerHTML = list.map(r => {
+    const s = st[r.code] || '';
+    const badge = s ? `<span class="badge">${LABEL[s]}</span>` : '';
+    const actions = s
+      ? `<button class="b undo" data-c="${r.code}" data-s="">↩ Geri al</button>`
+      : `<button class="b ok" data-c="${r.code}" data-s="d">✓ Tamamlandı</button>
+         <button class="b no" data-c="${r.code}" data-s="x">✕ İptal</button>
+         <button class="b tf" data-c="${r.code}" data-s="t">📦 Teslim edilemedi</button>`;
+    return `
+    <article class="card c-${r.card.toLowerCase()} ${r.sozlesme === 'Sözleşmeli' ? 'sozlu' : ''} ${s ? CLS[s] : ''}">
+      ${r.sozlesme === 'Sözleşmeli' ? '<div class="ribbon">★ SÖZLEŞMELİ ★</div>' : ''}
+      ${badge}
+      <div class="top"><span class="code">#${r.code}</span><span class="timewrap"><span class="time">${r.date}</span>${late(r)}</span></div>
+      <div class="namerow">
+        <div class="name">${esc(r.name)}</div>
+        <button class="copy" data-copy="${r.code}" title="İsim ve çağrı kodunu kopyala">📋 Kopyala</button>
+      </div>
+      <div class="loc">${esc(r.mah)} · ${esc(r.ilce)}</div>
+      <div class="addr">${esc(r.addr)}</div>
+      <div class="tags">
+        <span class="tag ${r.sozlesme === 'Sözleşmeli' ? 'm' : 's'}">${r.sozlesme}</span>
+        <span class="tag k"><i></i>Kart: ${r.card}</span>
+        <span class="tag ${isRandevu(r) ? 'r' : ''}">${isRandevu(r) ? '📅 ' : ''}${esc(titleCase(r.durumAdi))}</span>
+      </div>
+      <div class="btns">
+        <a class="call" href="tel:+90${r.phone}">📞 Ara · ${fmtPhone(r.phone)}</a>
+        <a class="wa" href="https://wa.me/90${r.phone}?text=${WA_MSG}" target="_blank" rel="noopener"><svg class="wai" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>WhatsApp'tan Yaz</span></a>
+        <a href="${gmaps(r)}" target="_blank" rel="noopener">📍 Google Haritalar</a>
+        <a href="${yandex(r)}" target="_blank" rel="noopener">📍 Yandex Harita</a>
+        ${actions}
+      </div>
+    </article>`;
+  }).join('');
+  const n = key => rows.filter(r => st[r.code] === key).length;
+  const total = rows.length, dn = n('d'), cn = n('x'), tn = n('t');
+  document.getElementById('stat').textContent =
+    `${list.length} kart gösteriliyor · ${dn} tamamlandı · ${cn} iptal · ${tn} teslim edilemedi · ${total - dn - cn - tn} bekliyor (toplam ${total}) · ${rows.filter(isLate).length} gecikmiş`;
+}
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta); return ok;
+  } catch (e) { return false; }
+}
+
+document.getElementById('list').addEventListener('click', async e => {
+  const cp = e.target.closest('button[data-copy]');
+  if (cp) {
+    const r = rows.find(x => x.code === cp.dataset.copy);
+    const ok = await copy(copyText(r));
+    const old = cp.textContent;
+    cp.textContent = ok ? '✓ Kopyalandı' : '✕ Kopyalanamadı';
+    if (ok) cp.classList.add('ok');
+    setTimeout(() => { cp.textContent = old; cp.classList.remove('ok'); }, 1200);
+    return;
+  }
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const key = b.dataset.c, s = b.dataset.s;
+  if (s) st[key] = s; else delete st[key];
+  save(); render();
+});
+['q','m','k','c','d'].forEach(id => document.getElementById(id).addEventListener('input', render));
+render();
+}
+
+boot();
+</script>
+</body>
+</html>
